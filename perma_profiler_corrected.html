@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesquisa PERMA Profiler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/2.4.0/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #a5f3fc, #06b6d4);
+      font-family: 'Inter', sans-serif;
+    }
+    .scale-option {
+      transition: all 0.2s ease;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      background-color: #f8fafc;
+      font-weight: 600;
+    }
+    .scale-option:hover {
+      background-color: #e0f2fe;
+      border-color: #38bdf8;
+    }
+    .scale-option:active {
+      transform: scale(1.1);
+    }
+    .scale-option.selected {
+      background: linear-gradient(135deg, #3b82f6, #1e40af);
+      color: white;
+      border-color: #1e40af;
+    }
+    .btn-primary { background: linear-gradient(135deg, #3b82f6, #1e40af); transition: transform 0.1s ease; }
+    .btn-primary:active { transform: scale(1.1); }
+    .btn-secondary { background: linear-gradient(135deg, #6b7280, #4b5563); }
+    .btn-result { background: linear-gradient(135deg, #ec4899, #be185d); transition: transform 0.1s ease; }
+    .btn-result:active { transform: scale(1.1); }
+    .btn-start { background: linear-gradient(135deg, #22d3ee, #0ea5e9); }
+    .signature { font-family: 'Dancing Script', cursive; color: #0ea5e9; font-size: 1.4rem; }
+    .alert-blink {
+      animation: blink 1.2s infinite;
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      border-left: 4px solid #3b82f6;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-weight: 600;
+      color: #1e40af;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .input-icon { position: relative; }
+    .input-icon svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: #4b5563;
+    }
+    .input-icon input { padding-left: 40px; }
+    .progress-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #0ea5e9);
+      transition: width 0.3s ease;
+    }
+    #scores canvas {
+      max-width: 600px !important;
+      height: 400px !important;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl p-6 md:p-8">
+    <h2 class="text-3xl md:text-4xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-teal-500 to-blue-600 mb-2">Impulso Coaching</h2>
+    <h1 class="text-4xl md:text-5xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500 mb-4">Pesquisa PERMA Profiler</h1>
+    <p class="text-center text-gray-600 mb-6">Florescimento e Bem-Estar em 5 Dimensões</p>
+    <div id="intro">
+      <div class="bg-gradient-to-r from-blue-100 to-teal-100 p-5 rounded-lg mb-4 shadow-md">
+        <p class="text-lg font-semibold text-gray-800 mb-3">Dados Pessoais</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          <div class="input-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            <input type="text" id="name" placeholder="Nome *" class="border border-teal-300 rounded-lg p-2 w-full focus:outline-none focus:ring-2 focus:ring-teal-500 bg-gradient-to-r from-white to-teal-50" />
+          </div>
+          <div class="input-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <input type="number" id="age" placeholder="Idade *" class="border border-teal-300 rounded-lg p-2 w-full focus:outline-none focus:ring-2 focus:ring-teal-500 bg-gradient-to-r from-white to-teal-50" />
+          </div>
+          <div class="input-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            <input type="text" id="occupation" placeholder="Profissão" class="border border-teal-300 rounded-lg p-2 w-full focus:outline-none focus:ring-2 focus:ring-teal-500 bg-gradient-to-r from-white to-teal-50" />
+          </div>
+        </div>
+        <div class="input-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          <input type="email" id="email" placeholder="Email *" class="border border-teal-300 rounded-lg p-2 w-full focus:outline-none focus:ring-2 focus:ring-teal-500 bg-gradient-to-r from-white to-teal-50" />
+        </div>
+        <div class="flex justify-end mt-3">
+          <button onclick="startTest()" class="btn-start text-white px-5 py-2 rounded-lg transition shadow-md text-sm md:text-base">Iniciar Pesquisa</button>
+        </div>
+      </div>
+      <div class="alert-blink text-center text-sm md:text-base">
+        <p class="font-bold">Dicas para Responder</p>
+        <ul class="list-disc list-inside mt-1 space-y-1">
+          <li>Seja honesto: responda como você realmente se sente.</li>
+          <li>Pense na sua vida em geral, não só nos últimos dias.</li>
+          <li>Use a escala de 0 a 10 com atenção às âncoras.</li>
+          <li>Não há respostas certas ou erradas!</li>
+        </ul>
+      </div>
+    </div>
+    <div id="test-section" class="hidden">
+      <div id="current-question"></div>
+    </div>
+    <div id="result" class="hidden mt-4">
+      <div class="bg-gradient-to-r from-blue-50 to-teal-50 p-4 rounded-lg shadow-md mb-4">
+        <h2 class="text-2xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-500 mb-2">Resultado PERMA Profiler</h2>
+        <p class="text-center text-gray-700 text-sm mb-2" id="personal-data"></p>
+        <p class="text-center text-gray-700 text-sm">Seu perfil de florescimento nas 5 dimensões do bem-estar: Emoções Positivas, Engajamento, Relacionamentos, Sentido e Realização.</p>
+      </div>
+      <div id="scores" class="bg-gray-50 rounded-lg p-4 mb-6">
+        <canvas id="resultChart"></canvas>
+      </div>
+      <div id="perma-explanation" class="mt-4 space-y-3"></div>
+      <div class="bg-gradient-to-r from-blue-100 to-teal-100 p-4 rounded-lg mt-4 shadow-md">
+        <p class="text-lg font-semibold text-gray-800 mb-2">O que é o modelo PERMA?</p>
+        <p class="text-gray-700 text-xs">
+          Desenvolvido por Martin Seligman (2011), o PERMA representa os 5 pilares do florescimento humano: Positive Emotion (Emoções Positivas), Engagement (Engajamento), Relationships (Relacionamentos), Meaning (Sentido/Propósito) e Accomplishment (Realização). O PERMA-Profiler (Butler & Kern, 2016; adaptado para o Brasil por Carvalho et al., 2021) mede essas dimensões com 15 itens principais + 8 complementares (saúde, emoções negativas, solidão e felicidade geral).
+        </p>
+      </div>
+      <p class="text-right mt-4 text-xl signature">Rogério Braga - impulsoflow@gmail.com</p>
+    </div>
+  </div>
+
+  <script>
+    // Itens da escala PERMA-Profiler (versão BR adaptada - 23 itens)
+    const questions = [
+      { text: "Com que frequência você sente que está fazendo progresso na conquista dos seus objetivos?", dimension: "A", anchors: ["Nunca", "Sempre"] },
+      { text: "Com que frequência você fica profundamente envolvido(a) na atividade que está realizando?", dimension: "E", anchors: ["Nunca", "Sempre"] },
+      { text: "Em geral, quão frequente você se sente alegre?", dimension: "P", anchors: ["Nunca", "Sempre"] },
+      { text: "Em geral, quão frequente você se sente ansioso(a)?", dimension: "N", anchors: ["Nunca", "Sempre"], reverse: true },
+      { text: "Com que frequência você alcança os objetivos importantes que estabelece para si mesmo?", dimension: "A", anchors: ["Nunca", "Sempre"] },
+      { text: "Em geral, como você avalia sua saúde?", dimension: "H", anchors: ["Terrível", "Excelente"] },
+      { text: "Em geral, até que ponto você leva uma vida com propósito e significado?", dimension: "M", anchors: ["Nada", "Completamente"] },
+      { text: "Até que ponto você recebe ajuda e apoio das pessoas quando precisa?", dimension: "R", anchors: ["Nada", "Completamente"] },
+      { text: "Em geral, em que medida você acha que o que faz na vida é importante e vale a pena?", dimension: "M", anchors: ["Nada", "Completamente"] },
+      { text: "Em geral, com que frequência você se sente animado(a) e interessado(a) nas coisas?", dimension: "P", anchors: ["Nunca", "Sempre"] },
+      { text: "Quão satisfeito(a) você está com sua saúde física atual?", dimension: "H", anchors: ["Nada", "Completamente"] },
+      { text: "Em geral, com que frequência você se sente positivo(a)?", dimension: "P", anchors: ["Nunca", "Sempre"] },
+      { text: "Em geral, com que frequência você se sente irritado(a)?", dimension: "N", anchors: ["Nunca", "Sempre"], reverse: true },
+      { text: "Com que frequência você consegue lidar com suas responsabilidades?", dimension: "A", anchors: ["Nunca", "Sempre"] },
+      { text: "Em geral, com que frequência você se sente triste?", dimension: "N", anchors: ["Nunca", "Sempre"], reverse: true },
+      { text: "Com que frequência você perde a noção do tempo enquanto faz algo que gosta?", dimension: "E", anchors: ["Nunca", "Sempre"] },
+      { text: "Comparado(a) a outras pessoas da sua idade e sexo, como está sua saúde?", dimension: "H", anchors: ["Muito ruim", "Muito boa"] },
+      { text: "Até que ponto você se sente amado(a)?", dimension: "R", anchors: ["Nada", "Completamente"] },
+      { text: "Em geral, até que ponto você sente que tem uma direção na sua vida?", dimension: "M", anchors: ["Nada", "Completamente"] },
+      { text: "Quão satisfeito(a) você está com seus relacionamentos pessoais?", dimension: "R", anchors: ["Nada", "Completamente"] },
+      { text: "Em geral, até que ponto você se sente contente?", dimension: "P", anchors: ["Nada", "Completamente"] },
+      { text: "No geral, quão feliz você diria que está?", dimension: "Hap", anchors: ["Nada", "Extremamente"] },
+      { text: "Com que frequência você se sente sozinho(a)?", dimension: "Lon", anchors: ["Nunca", "Sempre"], reverse: true }
+    ];
+
+    let current = 0;
+    const responses = new Array(23).fill(null);
+
+    function sanitize(str) {
+      return DOMPurify.sanitize(str);
+    }
+
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function startTest() {
+      const name = document.getElementById('name').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const email = document.getElementById('email').value.trim();
+      if (!name || !age || !email || !validateEmail(email)) {
+        alert('Preencha todos os campos corretamente.');
+        return;
+      }
+      document.getElementById('intro').classList.add('hidden');
+      document.getElementById('test-section').classList.remove('hidden');
+      loadQuestion(0);
+    }
+
+    function loadQuestion(index) {
+      current = index;
+      const qNum = index + 1;
+      const progress = Math.round((index / 22) * 100);
+      const q = questions[index];
+      const html = `
+        <div class="bg-gradient-to-r from-blue-50 to-teal-50 p-5 rounded-lg shadow-md">
+          <p class="text-lg font-semibold text-gray-800 mb-4">Pergunta ${String(qNum).padStart(2, '0')} de 23</p>
+          <p class="text-2xl font-bold text-center mb-6">"${q.text}"</p>
+          <div class="grid grid-cols-11 gap-1 mb-6 text-xs">
+            ${Array.from({length: 11}, (_, i) => `
+              <div class="scale-option ${i === 0 || i === 10 ? 'font-bold' : ''}" data-value="${i}" onclick="selectAnswer(${qNum}, ${i})">
+                ${i}<br><small>${i === 0 ? q.anchors[0] : i === 10 ? q.anchors[1] : ''}</small>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex flex-col items-center">
+            ${index < 22 ?
+              `<button onclick="nextQuestion(${index})" class="btn-primary text-white px-6 py-3 rounded-lg text-base ${responses[index] === null ? 'opacity-50 cursor-not-allowed' : ''}">Próxima</button>` :
+              `<button onclick="showResult()" class="btn-result text-white px-6 py-3 rounded-lg text-base ${responses[index] === null ? 'opacity-50 cursor-not-allowed' : ''}">Ver Resultado</button>`
+            }
+            ${index > 0 ? `<button onclick="loadQuestion(${index - 1})" class="btn-secondary text-white px-4 py-2 rounded-lg text-sm mt-2">Anterior</button>` : ``}
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" style="width: ${progress}%"></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('current-question').innerHTML = html;
+      if (responses[index] !== null) {
+        document.querySelector(`.scale-option[data-value="${responses[index]}"]`).classList.add('selected');
+      }
+    }
+
+    function selectAnswer(qNum, value) {
+      responses[qNum - 1] = value;
+      document.querySelectorAll('.scale-option').forEach(el => el.classList.remove('selected'));
+      document.querySelector(`.scale-option[data-value="${value}"]`).classList.add('selected');
+      
+      // CORREÇÃO UX: Habilita visualmente o botão assim que selecionar
+      const btn = document.querySelector('#test-section button.btn-primary, #test-section button.btn-result');
+      if (btn) {
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function nextQuestion(index) {
+      if (responses[index] === null) {
+        alert('Selecione uma opção antes de continuar.');
+        return;
+      }
+      loadQuestion(index + 1);
+    }
+
+    function showResult() {
+      if (responses.some(r => r === null)) {
+        alert('Responda todas as perguntas.');
+        return;
+      }
+
+      // Cálculo das médias (itens invertidos para Negativa e Solidão)
+      let P = (responses[2] + responses[9] + responses[11] + responses[20]) / 4;
+      let E = (responses[1] + responses[15]) / 2;
+      let R = (responses[7] + responses[17] + responses[19]) / 3;
+      let M = (responses[6] + responses[8] + responses[18]) / 3;
+      let A = (responses[0] + responses[4] + responses[13]) / 3;
+      let N = (10 - responses[3] + 10 - responses[12] + 10 - responses[14]) / 3; // invertidos
+      let H = (responses[5] + responses[10] + responses[16]) / 3;
+      let Lon = 10 - responses[22]; // invertido
+      let Hap = responses[21];
+
+      // CORREÇÃO MATEMÁTICA: Usar a escala absoluta de 0-100%
+      const pct = {
+        P: parseFloat((P * 10).toFixed(1)),
+        E: parseFloat((E * 10).toFixed(1)),
+        R: parseFloat((R * 10).toFixed(1)),
+        M: parseFloat((M * 10).toFixed(1)),
+        A: parseFloat((A * 10).toFixed(1))
+      };
+
+      document.getElementById('test-section').classList.add('hidden');
+      document.getElementById('result').classList.remove('hidden');
+
+      document.getElementById('personal-data').innerHTML = `
+        <span class="font-bold">Nome:</span> ${sanitize(document.getElementById('name').value.trim())} |
+        <span class="font-bold">Idade:</span> ${sanitize(document.getElementById('age').value.trim())} |
+        <span class="font-bold">Profissão:</span> ${sanitize(document.getElementById('occupation').value.trim())} |
+        <span class="font-bold">Email:</span> ${sanitize(document.getElementById('email').value.trim())}
+      `;
+
+      setTimeout(() => {
+        const ctx = document.getElementById('resultChart').getContext('2d');
+        Chart.register(ChartDataLabels);
+        new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels: ['Emoções Positivas (P)', 'Engajamento (E)', 'Relacionamentos (R)', 'Sentido (M)', 'Realização (A)'],
+            datasets: [{
+              label: 'Seu Perfil',
+              data: [pct.P, pct.E, pct.R, pct.M, pct.A],
+              backgroundColor: 'rgba(59, 130, 246, 0.2)',
+              borderColor: '#3b82f6',
+              pointBackgroundColor: '#3b82f6',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { stepSize: 20 }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              datalabels: {
+                formatter: (value) => `${value}%`,
+                color: '#1e40af',
+                font: { weight: 'bold', size: 14 }
+              }
+            }
+          }
+        });
+      }, 1000);
+
+      document.getElementById('perma-explanation').innerHTML = `
+        <div class="bg-gradient-to-r from-blue-50 to-teal-50 p-4 rounded-lg">
+          <h3 class="text-xl font-bold mb-2">Seu Perfil de Florescimento</h3>
+          <p><strong>Emoções Positivas (P):</strong> ${pct.P.toFixed(1)}% - Quão frequentemente você sente alegria, contentamento e entusiasmo.</p>
+          <p><strong>Engajamento (E):</strong> ${pct.E.toFixed(1)}% - Seu nível de flow e absorção em atividades.</p>
+          <p><strong>Relacionamentos (R):</strong> ${pct.R.toFixed(1)}% - Qualidade e apoio nos vínculos interpessoais.</p>
+          <p><strong>Sentido/Propósito (M):</strong> ${pct.M.toFixed(1)}% - Quanto sua vida tem direção e valor.</p>
+          <p><strong>Realização (A):</strong> ${pct.A.toFixed(1)}% - Progresso e conquista de metas importantes.</p>
+          <p class="mt-4 text-sm">Dica: Dimensões acima de 70% indicam áreas de força; abaixo de 50% podem ser focos de desenvolvimento.</p>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
